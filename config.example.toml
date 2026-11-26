@@ -1,0 +1,39 @@
+# Copy this file to config.toml and edit it. config.toml is ignored by git,
+# so your own list of companies stays on your machine.
+#
+# Board names are the last part of a company's careers URL:
+#   job-boards.greenhouse.io/<board>   jobs.lever.co/<board>   jobs.ashbyhq.com/<board>
+
+[boards]
+greenhouse = ["gitlab", "cloudflare", "twilio", "dropbox", "airtable", "okta"]
+lever = ["spotify"]
+ashby = ["deel", "ramp", "notion", "linear", "supabase", "posthog"]
+
+[rules]
+# Skip jobs published more than this many days ago (0 = keep all).
+max_age_days = 30
+
+# The title must contain at least one of these (accents and case are ignored).
+title_keywords = [
+  "support", "technical support", "support engineer", "help desk", "service desk",
+  "implementation", "onboarding", "customer success", "solutions", "operations",
+]
+
+# Titles with any of these are skipped.
+exclude_title_keywords = [
+  "senior", "sr", "staff", "principal", "lead", "director", "head", "manager", "vp",
+]
+
+# Where the job must be open. "Mexico" scores higher than a whole region.
+country_terms = ["mexico", "mexico city", "cdmx", "guadalajara", "monterrey"]
+region_terms = ["latam", "latin america", "americas", "amer"]
+# Regions that often mean only the US and Canada: kept, but marked "check country".
+ambiguous_terms = ["north america"]
+
+# Words in the description that make a job a better fit (+3 each)...
+bonus_keywords = [
+  "zendesk", "salesforce", "jira", "sql", "api", "saas", "troubleshooting",
+  "crypto", "blockchain", "ai", "english",
+]
+# ...and requirements that make it a worse fit (-5 each, also shown as a note).
+penalty_keywords = ["python", "golang", "kubernetes", "computer science", "portuguese"]

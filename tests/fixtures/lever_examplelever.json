@@ -1,0 +1,23 @@
+[
+  {
+    "id": "a1b2c3",
+    "text": "Implementation Specialist",
+    "hostedUrl": "https://jobs.lever.co/examplelever/a1b2c3",
+    "categories": {"commitment": "Full-time", "location": "Bogotá, Colombia", "team": "Services", "allLocations": ["Bogotá, Colombia", "Ciudad de México"]},
+    "country": "CO",
+    "workplaceType": "remote",
+    "createdAt": 1795000000000,
+    "salaryRange": {"currency": "USD", "interval": "per-year-salary", "min": 30000, "max": 40000},
+    "descriptionPlain": "Onboard new SaaS customers. Python is required.",
+    "additionalPlain": "English required."
+  },
+  {
+    "id": "d4e5f6",
+    "text": "Account Executive",
+    "hostedUrl": "https://jobs.lever.co/examplelever/d4e5f6",
+    "categories": {"location": "Ciudad de México"},
+    "workplaceType": "hybrid",
+    "createdAt": 1795000000000,
+    "descriptionPlain": "Sales role."
+  }
+]

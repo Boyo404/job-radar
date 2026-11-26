@@ -1,0 +1,27 @@
+{
+  "jobs": [
+    {
+      "id": "uuid-1",
+      "title": "Customer Success Associate",
+      "jobUrl": "https://jobs.ashbyhq.com/exampleashby/uuid-1",
+      "location": "United States",
+      "secondaryLocations": [{"location": "Latin America"}],
+      "isRemote": true,
+      "isListed": true,
+      "publishedAt": "2026-11-18T12:00:00.000+00:00",
+      "compensation": {"compensationTierSummary": "$50K – $60K"},
+      "descriptionPlain": "Work with crypto customers. Salesforce and Jira daily."
+    },
+    {
+      "id": "uuid-2",
+      "title": "Support Operations Analyst",
+      "jobUrl": "https://jobs.ashbyhq.com/exampleashby/uuid-2",
+      "location": "Mexico",
+      "secondaryLocations": [],
+      "isRemote": true,
+      "isListed": false,
+      "publishedAt": "2026-11-18T12:00:00.000+00:00",
+      "descriptionPlain": "Unlisted posting."
+    }
+  ]
+}

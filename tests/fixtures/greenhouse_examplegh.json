@@ -1,0 +1,47 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Technical Support Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplegh/jobs/1001",
+      "location": {"name": "Remote - Mexico"},
+      "offices": [{"name": "Latin America"}],
+      "first_published": "2026-11-20T10:00:00-05:00",
+      "updated_at": "2026-11-21T10:00:00-05:00",
+      "content": "&lt;p&gt;Help customers troubleshoot our &lt;strong&gt;API&lt;/strong&gt;. Zendesk experience is a plus.&lt;/p&gt;"
+    },
+    {
+      "id": 1002,
+      "title": "Senior Support Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplegh/jobs/1002",
+      "location": {"name": "Remote - Mexico"},
+      "first_published": "2026-11-20T10:00:00-05:00",
+      "content": "&lt;p&gt;Senior role.&lt;/p&gt;"
+    },
+    {
+      "id": 1003,
+      "title": "Customer Support Specialist",
+      "absolute_url": "https://job-boards.greenhouse.io/examplegh/jobs/1003",
+      "location": {"name": "Berlin, Germany"},
+      "first_published": "2026-11-20T10:00:00-05:00",
+      "content": "&lt;p&gt;On site in Berlin.&lt;/p&gt;"
+    },
+    {
+      "id": 1004,
+      "title": "Support Agent",
+      "absolute_url": "https://job-boards.greenhouse.io/examplegh/jobs/1004",
+      "location": {"name": "Remote"},
+      "first_published": "2026-11-22T10:00:00-05:00",
+      "content": "&lt;p&gt;Interview will be held on Telegram. You must purchase the equipment yourself.&lt;/p&gt;"
+    },
+    {
+      "id": 1005,
+      "title": "Support Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplegh/jobs/1005",
+      "location": {"name": "Mexico City"},
+      "first_published": "2026-08-01T10:00:00-05:00",
+      "content": "&lt;p&gt;Old posting.&lt;/p&gt;"
+    }
+  ],
+  "meta": {"total": 5}
+}

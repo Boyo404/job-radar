@@ -1,0 +1,12 @@
+# Your own company list and results stay on your machine.
+config.toml
+.seen.json
+report.md
+*.csv
+
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
