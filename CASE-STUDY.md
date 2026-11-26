@@ -9,14 +9,14 @@ yesterday.
 
 ## What was directed
 
-- **The requirement.** Read the original source: the public feeds of the three applicant tracking systems
-  most remote-first companies use (Greenhouse, Lever and Ashby). No scraping, no login, no API keys, no
+- **The requirement.** Read the original source: the public feeds of the applicant tracking systems many
+  remote-first companies use (Greenhouse, Lever and Ashby; Workable was added after the first version). No scraping, no login, no API keys, no
   third-party packages.
 - **The rules, chosen to fit one person's search.** Roles by title keyword, seniority excluded, Mexico or
   Latin America required, and requirements the candidate lacks (for example Python) shown instead of hidden.
 - **Privacy by default.** The personal list of companies and the results stay out of version control
   (`.gitignore`), and requests carry a generic user agent and no personal data.
-- **Tests before trusting it.** 19 offline tests against example feeds. They cover each board's format,
+- **Tests before trusting it.** 20 offline tests against example feeds. They cover each board's format,
   each exclusion rule, the scoring, the "new since last run" memory, the reports, and failure cases (a
   missing board, an unreadable config).
 
@@ -33,7 +33,7 @@ yesterday.
 
 ## Limits
 
-- **Only three job boards.** Companies on Workday or their own systems are not covered.
+- **Only four job boards.** Companies on Workday or their own systems are not covered.
 - **Keyword rules are literal.** They need tuning for each search, and "New Mexico" counts as Mexico.
 - **Scam flags are simple text patterns.** They help you notice warning signs; they do not prove anything.
 - **The CI workflow is not verified yet.** It is included, but it has not run because the repository has not
@@ -41,6 +41,6 @@ yesterday.
 
 ## Skills shown
 
-Reading REST/JSON APIs and normalizing three formats into one; handling errors per source so one failure
+Reading REST/JSON APIs and normalizing four formats into one; handling errors per source so one failure
 does not stop the run; root-cause debugging from real output; writing regression tests; and writing
 documentation for a non-technical user.

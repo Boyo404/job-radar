@@ -7,7 +7,7 @@ from typing import Optional
 
 @dataclass
 class Job:
-    source: str                 # "greenhouse", "lever" or "ashby"
+    source: str                 # "greenhouse", "lever", "ashby" or "workable"
     company: str                # board name as written in the config
     job_id: str
     title: str

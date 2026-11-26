@@ -6,6 +6,7 @@ companies themselves publish for their careers pages:
 - Greenhouse: https://boards-api.greenhouse.io/v1/boards/<board>/jobs?content=true
 - Lever:      https://api.lever.co/v0/postings/<board>?mode=json
 - Ashby:      https://api.ashbyhq.com/posting-api/job-board/<board>?includeCompensation=true
+- Workable:   https://apply.workable.com/api/v1/widget/accounts/<board>?details=true
 """
 
 import html
@@ -27,6 +28,7 @@ URLS = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true",
     "lever": "https://api.lever.co/v0/postings/{board}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{board}?includeCompensation=true",
+    "workable": "https://apply.workable.com/api/v1/widget/accounts/{board}?details=true",
 }
 
 
@@ -150,10 +152,32 @@ def normalize_ashby(data: dict, company: str) -> list[Job]:
     return jobs
 
 
+def normalize_workable(data: dict, company: str) -> list[Job]:
+    jobs = []
+    for item in data.get("jobs", []):
+        places = [", ".join(filter(None, [l.get("city"), l.get("region"), l.get("country")]))
+                  for l in item.get("locations") or [] if not l.get("hidden")]
+        if not places:
+            places = [", ".join(filter(None, [item.get("city"), item.get("state"), item.get("country")]))]
+        jobs.append(Job(
+            source="workable",
+            company=company,
+            job_id=str(item.get("shortcode", "")),
+            title=item.get("title", ""),
+            url=item.get("url", ""),
+            locations=[p for p in places if p],
+            remote=item.get("telecommuting"),
+            published=parse_date(item.get("published_on") or item.get("created_at")),
+            description=html_to_text(item.get("description", "")),
+        ))
+    return jobs
+
+
 NORMALIZERS: dict[str, Callable[..., list[Job]]] = {
     "greenhouse": normalize_greenhouse,
     "lever": normalize_lever,
     "ashby": normalize_ashby,
+    "workable": normalize_workable,
 }
 
 
@@ -164,7 +188,7 @@ def load_board(source: str, board: str, offline_dir: Optional[Path] = None) -> l
     instead of the network. The tests and the demo use this.
     """
     if source not in NORMALIZERS:
-        raise SourceError(f"unknown source '{source}' (use greenhouse, lever or ashby)")
+        raise SourceError(f"unknown source '{source}' (use {', '.join(NORMALIZERS)})")
     if offline_dir is not None:
         path = Path(offline_dir) / f"{source}_{board}.json"
         if not path.exists():

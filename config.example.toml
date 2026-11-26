@@ -3,11 +3,13 @@
 #
 # Board names are the last part of a company's careers URL:
 #   job-boards.greenhouse.io/<board>   jobs.lever.co/<board>   jobs.ashbyhq.com/<board>
+#   apply.workable.com/<board>
 
 [boards]
 greenhouse = ["gitlab", "cloudflare", "twilio", "dropbox", "airtable", "okta"]
 lever = ["spotify"]
 ashby = ["deel", "ramp", "notion", "linear", "supabase", "posthog"]
+workable = ["huggingface"]
 
 [rules]
 # Skip jobs published more than this many days ago (0 = keep all).

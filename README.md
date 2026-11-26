@@ -5,7 +5,7 @@ remote jobs that are open to people in Mexico (or Latin America) and match the r
 support, implementation, onboarding, customer success.
 
 It reads the same public JSON feeds the companies use for their own careers pages (Greenhouse, Lever and
-Ashby), so there is no scraping, no login and no API key. It uses only the Python standard library.
+Ashby and Workable), so there is no scraping, no login and no API key. It uses only the Python standard library.
 
 ```
 $ python -m job_radar --config config.toml --csv jobs.csv
@@ -24,14 +24,14 @@ The report is a Markdown table, newest first:
 
 ## Why
 
-Job aggregators repeat the same postings, hide the original link and often lag by days. Most companies that
-hire remotely publish their openings on one of three applicant tracking systems that expose a public feed.
+Job aggregators repeat the same postings, hide the original link and often lag by days. Many companies that
+hire remotely publish their openings on an applicant tracking system that exposes a public feed.
 Reading those feeds directly gives the original posting, the real publish date and, on Ashby, the salary
 range, and it sends you to apply on the company's own page, which is also the safest place to apply.
 
 ## What it does
 
-- **Reads three job boards.** Greenhouse, Lever and Ashby feeds are turned into one common format
+- **Reads four job boards.** Greenhouse, Lever, Ashby and Workable feeds are turned into one common format
   (`job_radar/sources.py`).
 - **Filters by location.** Each job is put in one of three groups: Mexico is named; a Latin America or
   Americas region is named; or the job is remote but the allowed countries are unclear, which the report
@@ -57,7 +57,7 @@ python -m job_radar --config config.toml --only-new --csv jobs.csv
 ```
 
 The board name is the last part of the company's careers URL: `job-boards.greenhouse.io/<board>`,
-`jobs.lever.co/<board>` or `jobs.ashbyhq.com/<board>`.
+`jobs.lever.co/<board>`, `jobs.ashbyhq.com/<board>` or `apply.workable.com/<board>`.
 
 | Option | What it does |
 |---|---|
@@ -79,13 +79,13 @@ your machine.
 python -m unittest discover -s tests -v
 ```
 
-The 19 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
+The 20 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
 internet or on what any company is hiring for today. The GitHub Actions workflow in
 `.github/workflows/tests.yml` is set up to run them on Linux and Windows with Python 3.11 to 3.13.
 
 ## Limits
 
-- **Only three job boards.** Companies on Workday, SmartRecruiters, BambooHR or their own systems are not
+- **Only four job boards.** Companies on Workday, SmartRecruiters, BambooHR or their own systems are not
   covered.
 - **Keyword matching is literal.** "New Mexico, USA" counts as Mexico, and a title like "Customer
   Champion" is missed unless you add the word. Read the posting before applying.
@@ -93,7 +93,7 @@ internet or on what any company is hiring for today. The GitHub Actions workflow
   those "check country" instead of guessing.
 - **Scam flags are simple patterns.** A posting with no flags can still be fake. Apply only on the
   company's own site and never pay or send ID documents to get a job.
-- **Greenhouse and Lever rarely include salary in their feeds.** The column is often empty for them.
+- **Greenhouse, Lever and Workable rarely include salary in their feeds.** The column is often empty for them.
 
 ## How it was built
 

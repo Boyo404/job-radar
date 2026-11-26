@@ -53,7 +53,7 @@ def run(config: dict, offline_dir=None, seen_path=None, now=None, pause=0.5):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="job_radar",
-        description="Find remote jobs open to Mexico on public Greenhouse, Lever and Ashby boards.",
+        description="Find remote jobs open to Mexico on public Greenhouse, Lever, Ashby and Workable boards.",
     )
     parser.add_argument("--config", default="config.toml", help="TOML file with boards and rules")
     parser.add_argument("--out", default="report.md", help="Markdown report to write")

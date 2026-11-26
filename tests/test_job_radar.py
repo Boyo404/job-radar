@@ -24,7 +24,8 @@ NOW = datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc)
 
 RULES = tomllib.loads((ROOT / "config.example.toml").read_text(encoding="utf-8"))["rules"]
 CONFIG = {
-    "boards": {"greenhouse": ["examplegh"], "lever": ["examplelever"], "ashby": ["exampleashby"]},
+    "boards": {"greenhouse": ["examplegh"], "lever": ["examplelever"], "ashby": ["exampleashby"],
+                "workable": ["exampleworkable"]},
     "rules": RULES,
 }
 
@@ -51,6 +52,13 @@ class NormalizeTests(unittest.TestCase):
         jobs = load_board("ashby", "exampleashby", FIXTURES)
         self.assertEqual([j.job_id for j in jobs], ["uuid-1"])
         self.assertEqual(jobs[0].salary, "$50K – $60K")
+
+    def test_workable_skips_hidden_locations(self):
+        job = load_board("workable", "exampleworkable", FIXTURES)[0]
+        self.assertEqual(job.job_id, "AB12CD34")
+        self.assertEqual(job.locations, ["Guadalajara, Jalisco, Mexico"])
+        self.assertTrue(job.remote)
+        self.assertEqual(job.description, "Onboard SaaS customers by video call. Zendesk daily.")
 
     def test_missing_file_and_unknown_source(self):
         with self.assertRaises(SourceError):
@@ -98,6 +106,7 @@ class FilterTests(unittest.TestCase):
         self.assertEqual(sorted(self.by_title), [
             "Customer Success Associate",
             "Implementation Specialist",
+            "Onboarding Specialist",
             "Support Agent",
             "Technical Support Engineer",
         ])
@@ -113,6 +122,7 @@ class FilterTests(unittest.TestCase):
         self.assertEqual(self.by_title["Technical Support Engineer"].score, 46)
         self.assertEqual(self.by_title["Customer Success Associate"].score, 24)
         self.assertEqual(self.by_title["Implementation Specialist"].score, 21)
+        self.assertEqual(self.by_title["Onboarding Specialist"].score, 26)
         self.assertEqual(self.matches[0].job.title, "Technical Support Engineer")
 
     def test_location_buckets(self):
@@ -140,17 +150,17 @@ class SeenAndReportTests(unittest.TestCase):
             second, _ = run(CONFIG, offline_dir=FIXTURES, seen_path=seen, now=NOW)
             self.assertTrue(all(m.is_new for m in first))
             self.assertFalse(any(m.is_new for m in second))
-            self.assertEqual(len(json.loads(seen.read_text(encoding="utf-8"))), 4)
+            self.assertEqual(len(json.loads(seen.read_text(encoding="utf-8"))), 5)
 
     def test_markdown_and_csv(self):
         matches, _ = run(CONFIG, offline_dir=FIXTURES, now=NOW)
         markdown = to_markdown(matches, {"lever/broken": "HTTP 500"}, NOW)
-        self.assertIn("4 matching jobs, 4 new since the last run.", markdown)
+        self.assertIn("5 matching jobs, 5 new since the last run.", markdown)
         self.assertIn("[Technical Support Engineer](https://job-boards.greenhouse.io/examplegh/jobs/1001)", markdown)
         self.assertIn("- lever/broken: HTTP 500", markdown)
         rows = list(csv.reader(io.StringIO(to_csv(matches))))
         self.assertEqual(rows[0][0:4], ["new", "score", "source", "company"])
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 6)
 
     def test_cli_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:

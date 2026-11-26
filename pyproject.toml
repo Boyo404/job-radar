@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "job-radar"
 version = "0.1.0"
-description = "Find remote jobs open to Mexico on public Greenhouse, Lever and Ashby job boards."
+description = "Find remote jobs open to Mexico on public Greenhouse, Lever, Ashby and Workable job boards."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

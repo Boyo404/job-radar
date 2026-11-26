@@ -1,0 +1,22 @@
+{
+  "name": "Example Workable",
+  "description": "",
+  "jobs": [
+    {
+      "title": "Onboarding Specialist",
+      "shortcode": "AB12CD34",
+      "url": "https://apply.workable.com/j/AB12CD34",
+      "telecommuting": true,
+      "city": "Guadalajara",
+      "state": "Jalisco",
+      "country": "Mexico",
+      "locations": [
+        {"country": "Mexico", "countryCode": "MX", "city": "Guadalajara", "region": "Jalisco", "hidden": false},
+        {"country": "Spain", "countryCode": "ES", "city": "Madrid", "region": "", "hidden": true}
+      ],
+      "published_on": "2026-11-21",
+      "created_at": "2026-11-20",
+      "description": "<p>Onboard SaaS customers by video call. <strong>Zendesk</strong> daily.</p>"
+    }
+  ]
+}
