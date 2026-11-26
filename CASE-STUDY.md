@@ -32,8 +32,8 @@ yesterday.
   so it cannot come back unnoticed.
 - **An independent code review found eight more problems, all fixed the same day.** The worst: a job
   marked on-site in Mexico City was reported as remote. Others: a board answering with an error message
-  instead of jobs crashed the whole run, and a damaged memory file stopped the tool. Each one now has a
-  test that reproduces it (seven new tests).
+  instead of jobs crashed the whole run, and a damaged memory file stopped the tool. Seven new tests
+  reproduce the code problems; the documentation fixes have no test.
 
 ## Limits
 

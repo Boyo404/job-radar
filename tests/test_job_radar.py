@@ -224,6 +224,7 @@ class SeenAndReportTests(unittest.TestCase):
             text = text.replace('lever = ["spotify"]', 'lever = ["examplelever"]')
             text = text.replace('ashby = ["deel", "ramp", "notion", "linear", "supabase", "posthog"]',
                                 'ashby = ["exampleashby"]')
+            text = text.replace('workable = ["huggingface"]', 'workable = ["exampleworkable"]')
             text = text.replace("max_age_days = 30", "max_age_days = 0")
             config.write_text(text, encoding="utf-8")
             out = Path(tmp) / "report.md"
@@ -232,7 +233,7 @@ class SeenAndReportTests(unittest.TestCase):
             self.assertEqual(code, 0)
             report = out.read_text(encoding="utf-8")
             self.assertIn("greenhouse/missing: no saved file", report)
-            self.assertIn("Support Engineer", report)   # old job kept when max_age_days = 0
+            self.assertIn("/jobs/1005", report)   # the old job is kept when max_age_days = 0
 
     def test_cli_bad_config(self):
         with tempfile.TemporaryDirectory() as tmp:

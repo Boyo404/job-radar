@@ -10,6 +10,7 @@ companies themselves publish for their careers pages:
 """
 
 import html
+import http.client
 import json
 import re
 import time
@@ -53,7 +54,7 @@ def fetch_json(url: str, retries: int = 1):
                 raise SourceError(f"network error: {error}") from error
         except ValueError as error:      # bad JSON or bad text encoding
             raise SourceError("the response was not JSON") from error
-        except OSError as error:         # connection reset, incomplete read
+        except (OSError, http.client.HTTPException) as error:   # connection reset, incomplete read
             if attempt == retries:
                 raise SourceError(f"connection error: {error}") from error
         time.sleep(2)

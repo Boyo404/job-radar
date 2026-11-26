@@ -95,6 +95,8 @@ internet or on what any company is hiring for today. The GitHub Actions workflow
   those "check country" instead of guessing.
 - **Scam flags are simple patterns.** A posting with no flags can still be fake. Apply only on the
   company's own site and never pay or send ID documents to get a job.
+- **Greenhouse does not say whether a job is on-site.** On Lever, Ashby and Workable, on-site and hybrid
+  jobs are left out; on Greenhouse they can appear if the location names Mexico.
 - **Greenhouse, Lever and Workable rarely include salary in their feeds.** The column is often empty for them.
 
 ## How it was built
