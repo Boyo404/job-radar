@@ -16,13 +16,13 @@ yesterday.
   Latin America required, and requirements the candidate lacks (for example Python) shown instead of hidden.
 - **Privacy by default.** The personal list of companies and the results stay out of version control
   (`.gitignore`), and requests carry a generic user agent and no personal data.
-- **Tests before trusting it.** 20 offline tests against example feeds. They cover each board's format,
+- **Tests before trusting it.** 27 offline tests against example feeds. They cover each board's format,
   each exclusion rule, the scoring, the "new since last run" memory, the reports, and failure cases (a
   missing board, an unreadable config).
 
 ## Result (measured)
 
-- **Live run, 2026-11-25.** Twelve public boards from the example config were read in about 20 seconds. Six
+- **Live run, 2026-11-25.** Thirteen public boards from the example config were read in about 20 seconds. Six
   matching jobs came out, with no board errors.
 - **Each match links to the company's own posting** and shows the real publish date. On Ashby it also shows
   the salary range when the company publishes one.
@@ -30,6 +30,10 @@ yesterday.
   States; North America" had been counted as open to Latin America. "North America" was moved to a separate
   `ambiguous_terms` list that marks a job "check country" instead of counting it. A test reproduces the case
   so it cannot come back unnoticed.
+- **An independent code review found eight more problems, all fixed the same day.** The worst: a job
+  marked on-site in Mexico City was reported as remote. Others: a board answering with an error message
+  instead of jobs crashed the whole run, and a damaged memory file stopped the tool. Each one now has a
+  test that reproduces it (seven new tests).
 
 ## Limits
 

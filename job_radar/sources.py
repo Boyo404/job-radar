@@ -1,6 +1,6 @@
 """Download public job boards and convert each one into Job objects.
 
-All three boards expose public, unauthenticated JSON endpoints that the
+All four boards expose public, unauthenticated JSON endpoints that the
 companies themselves publish for their careers pages:
 
 - Greenhouse: https://boards-api.greenhouse.io/v1/boards/<board>/jobs?content=true
@@ -51,8 +51,11 @@ def fetch_json(url: str, retries: int = 1):
         except (urllib.error.URLError, TimeoutError) as error:
             if attempt == retries:
                 raise SourceError(f"network error: {error}") from error
-        except json.JSONDecodeError as error:
+        except ValueError as error:      # bad JSON or bad text encoding
             raise SourceError("the response was not JSON") from error
+        except OSError as error:         # connection reset, incomplete read
+            if attempt == retries:
+                raise SourceError(f"connection error: {error}") from error
         time.sleep(2)
 
 
@@ -121,7 +124,7 @@ def normalize_lever(data: list, company: str) -> list[Job]:
             title=item.get("text", ""),
             url=item.get("hostedUrl", ""),
             locations=locations,
-            remote=True if workplace == "remote" else (False if workplace in ("onsite", "on-site") else None),
+            remote=True if workplace == "remote" else (False if workplace in ("onsite", "on-site", "hybrid") else None),
             published=parse_date(item.get("createdAt")),
             salary=salary_text,
             description=" ".join(filter(None, [item.get("descriptionPlain"), item.get("additionalPlain")])),
@@ -196,4 +199,9 @@ def load_board(source: str, board: str, offline_dir: Optional[Path] = None) -> l
         data = json.loads(path.read_text(encoding="utf-8"))
     else:
         data = fetch_json(URLS[source].format(board=board))
-    return NORMALIZERS[source](data, board)
+    try:
+        return NORMALIZERS[source](data, board)
+    except (AttributeError, TypeError, ValueError, KeyError) as error:
+        # The board answered, but not in the expected shape (for example an
+        # error message instead of a list of jobs).
+        raise SourceError(f"unexpected data format: {error}") from error

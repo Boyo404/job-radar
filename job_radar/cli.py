@@ -14,22 +14,35 @@ from .sources import SourceError, load_board
 
 
 def load_seen(path: Path) -> set[str]:
-    if not path.exists():
+    """Jobs from earlier runs. A missing or damaged file starts fresh."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return set()
-    return set(json.loads(path.read_text(encoding="utf-8")))
+    return set(data) if isinstance(data, list) else set()
+
+
+def board_lists(config: dict) -> dict[str, list[str]]:
+    """The [boards] table, accepting greenhouse = "gitlab" as well as ["gitlab"]."""
+    boards = config.get("boards", {})
+    return {source: [names] if isinstance(names, str) else list(names) for source, names in boards.items()}
 
 
 def save_seen(path: Path, keys: set[str]) -> None:
     path.write_text(json.dumps(sorted(keys), indent=0), encoding="utf-8")
 
 
-def run(config: dict, offline_dir=None, seen_path=None, now=None, pause=0.5):
-    """Read every board, filter, and return (matches, errors). No printing here."""
+def run(config: dict, offline_dir=None, seen_path=None, now=None, pause=0.5, save=True):
+    """Read every board, filter, and return (matches, errors). No printing here.
+
+    With save=False the seen file is only read, and the caller saves it after
+    the report is written, so a failed write never hides jobs.
+    """
     rules = config.get("rules", {})
     matches, errors = [], {}
     seen = load_seen(seen_path) if seen_path else set()
 
-    for source, boards in config.get("boards", {}).items():
+    for source, boards in board_lists(config).items():
         for board in boards:
             try:
                 jobs = load_board(source, board, offline_dir)
@@ -45,7 +58,7 @@ def run(config: dict, offline_dir=None, seen_path=None, now=None, pause=0.5):
                 time.sleep(pause)   # be polite to the public APIs
 
     matches.sort(key=lambda m: (not m.is_new, -m.score, m.job.company, m.job.title))
-    if seen_path:
+    if seen_path and save:
         save_seen(seen_path, seen | {m.job.key for m in matches})
     return matches, errors
 
@@ -70,11 +83,14 @@ def main(argv=None) -> int:
         print(f"Could not read the config: {error}", file=sys.stderr)
         return 2
 
+    seen_path = Path(args.seen) if args.seen else None
     matches, errors = run(
         config,
         offline_dir=Path(args.offline) if args.offline else None,
-        seen_path=Path(args.seen) if args.seen else None,
+        seen_path=seen_path,
+        save=False,
     )
+    all_keys = {m.job.key for m in matches}
     if args.only_new:
         matches = [m for m in matches if m.is_new]
 
@@ -82,10 +98,12 @@ def main(argv=None) -> int:
     Path(args.out).write_text(to_markdown(matches, errors, now), encoding="utf-8")
     if args.csv:
         Path(args.csv).write_text(to_csv(matches), encoding="utf-8", newline="")
+    if seen_path:
+        save_seen(seen_path, load_seen(seen_path) | all_keys)
 
     new_count = sum(m.is_new for m in matches)
     print(f"{len(matches)} matches ({new_count} new), {len(errors)} boards with errors -> {args.out}")
     for board, message in sorted(errors.items()):
         print(f"  ! {board}: {message}")
-    total_boards = sum(len(b) for b in config.get("boards", {}).values())
+    total_boards = sum(len(b) for b in board_lists(config).values())
     return 1 if total_boards and len(errors) == total_boards else 0

@@ -9,14 +9,14 @@ Ashby and Workable), so there is no scraping, no login and no API key. It uses o
 
 ```
 $ python -m job_radar --config config.toml --csv jobs.csv
-6 matches (6 new), 0 boards with errors -> report.md
+5 matches (5 new), 0 boards with errors -> report.md
 ```
 
-The report is a Markdown table, newest first:
+The report is a Markdown table: new jobs first, then by score.
 
 | New | Score | Company | Title | Where | Published | Salary | Notes |
 |---|---|---|---|---|---|---|---|
-| yes | 46 | examplegh | Technical Support Engineer | Mexico | 2026-11-20 | | |
+| yes | 36 | examplegh | Technical Support Engineer | Mexico | 2026-11-20 | | |
 | yes | 24 | exampleashby | Customer Success Associate | LatAm / Americas | 2026-11-18 | $50K – $60K | |
 | yes | 10 | examplegh | Support Agent | Remote, check country | 2026-11-22 | | asks to talk on Telegram; asks you to buy equipment |
 
@@ -38,6 +38,8 @@ range, and it sends you to apply on the company's own page, which is also the sa
   marks "check country". Accents and case are ignored, so `Ciudad de México` matches `mexico`.
 - **Scores the fit.** Points come from keywords in the title and description that you define in the config.
   Requirements you do not have (for example `python`) subtract points and appear in the Notes column.
+  A keyword inside a longer one that also matched counts once ("support" inside "technical support").
+  Jobs marked on-site or hybrid are left out.
 - **Flags risky postings.** It marks phrases that are common in job scams: moving the interview to
   Telegram, buying your own equipment, fees for training, asking for ID documents before applying. A flag
   means "read carefully", not "this is a scam".
@@ -79,7 +81,7 @@ your machine.
 python -m unittest discover -s tests -v
 ```
 
-The 20 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
+The 27 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
 internet or on what any company is hiring for today. The GitHub Actions workflow in
 `.github/workflows/tests.yml` is set up to run them on Linux and Windows with Python 3.11 to 3.13.
 

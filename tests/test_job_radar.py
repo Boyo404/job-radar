@@ -119,7 +119,7 @@ class FilterTests(unittest.TestCase):
             self.assertNotIn(title, self.by_title)
 
     def test_scores_and_order(self):
-        self.assertEqual(self.by_title["Technical Support Engineer"].score, 46)
+        self.assertEqual(self.by_title["Technical Support Engineer"].score, 36)
         self.assertEqual(self.by_title["Customer Success Associate"].score, 24)
         self.assertEqual(self.by_title["Implementation Specialist"].score, 21)
         self.assertEqual(self.by_title["Onboarding Specialist"].score, 26)
@@ -140,6 +140,59 @@ class FilterTests(unittest.TestCase):
     def test_no_date_is_kept(self):
         job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"])
         self.assertIsNotNone(evaluate(job, RULES, now=NOW))
+
+
+class ReviewRegressionTests(unittest.TestCase):
+    """Cases found by an independent code review on 2026-11-25."""
+
+    def test_on_site_job_in_mexico_is_not_remote(self):
+        job = Job("lever", "c", "1", "Support Specialist", "u", locations=["Mexico City"], remote=False)
+        self.assertIsNone(evaluate(job, RULES, now=NOW))
+
+    def test_remote_worldwide_is_a_check(self):
+        for place in ("Remote - Worldwide", "Remote - Anywhere", "Remote"):
+            job = Job("x", "c", "1", "Support Specialist", "u", locations=[place])
+            self.assertEqual(evaluate(job, RULES, now=NOW).location_status, "check", place)
+        # Found in the live run after the first fix: another country named means not open to us.
+        for place in ("Remote - France", "Remote, India"):
+            job = Job("x", "c", "1", "Support Specialist", "u", locations=[place], remote=True)
+            self.assertIsNone(evaluate(job, RULES, now=NOW), place)
+
+    def test_malformed_feed_is_a_board_error_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in [("lever_err", '{"ok": false}'), ("greenhouse_none", '{"jobs": null}'),
+                               ("ashby_strings", '{"jobs": ["x"]}')]:
+                Path(tmp, name + ".json").write_text(body, encoding="utf-8")
+            config = {"boards": {"lever": ["err"], "greenhouse": ["none"], "ashby": ["strings"]}, "rules": RULES}
+            matches, errors = run(config, offline_dir=Path(tmp), now=NOW)
+            self.assertEqual(matches, [])
+            self.assertEqual(len(errors), 3)
+            self.assertTrue(all("unexpected data format" in e for e in errors.values()))
+
+    def test_board_written_as_text_not_list(self):
+        config = {"boards": {"greenhouse": "examplegh"}, "rules": RULES}
+        matches, errors = run(config, offline_dir=FIXTURES, now=NOW)
+        self.assertEqual(errors, {})
+        self.assertEqual(len(matches), 2)
+
+    def test_damaged_seen_file_starts_fresh(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seen = Path(tmp) / "seen.json"
+            seen.write_text('["greenhouse:examplegh:10', encoding="utf-8")
+            matches, _ = run(CONFIG, offline_dir=FIXTURES, seen_path=seen, now=NOW)
+            self.assertTrue(all(m.is_new for m in matches))
+
+    def test_ordinary_pay_sentence_is_not_flagged(self):
+        job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"],
+                  description="Competitive pay and onboarding support.")
+        self.assertEqual(evaluate(job, RULES, now=NOW).warnings, [])
+        job.description = "You must pay a training fee. Pay for the training before day one."
+        self.assertIn("fee for training or onboarding", evaluate(job, RULES, now=NOW).warnings)
+
+    def test_overlapping_title_keywords_count_once(self):
+        job = Job("x", "c", "1", "Technical Support Engineer", "u", locations=["Mexico"])
+        self.assertEqual(sorted(evaluate(job, RULES, now=NOW).matched_keywords),
+                         ["support engineer", "technical support"])
 
 
 class SeenAndReportTests(unittest.TestCase):

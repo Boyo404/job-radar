@@ -21,7 +21,7 @@ class Job:
     @property
     def key(self) -> str:
         """Stable id across runs, used to tell new jobs from seen ones."""
-        return f"{self.source}:{self.company}:{self.job_id}"
+        return f"{self.source}:{self.company}:{self.job_id or self.url}"
 
 
 @dataclass
