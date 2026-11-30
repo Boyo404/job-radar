@@ -64,9 +64,26 @@ def find_keywords(text: str, keywords: list[str]) -> list[str]:
     return [k for k in hits if not any(k != other and contains_term(fold(other), k) for other in hits)]
 
 
+NEGATION = re.compile(r"\b(never|not|no one|won't|will not|don't|do not|can't|cannot)\b")
+
+
+def _negated(sentence: str, pattern: str) -> Optional[bool]:
+    """None if the pattern is not in the sentence; True if a negation comes before it."""
+    m = re.search(pattern, sentence)
+    if m is None:
+        return None
+    return NEGATION.search(sentence, 0, m.start()) is not None
+
+
 def scam_warnings(job: Job) -> list[str]:
-    text = fold(job.description)
-    return [label for label, pattern in SCAM_PATTERNS.items() if re.search(pattern, text)]
+    """Check the description sentence by sentence. A phrase is skipped when a
+    negation comes before it in the same sentence: real employers often warn
+    "we will never ask you to buy equipment", and that warning is not itself a
+    red flag. A "not" after the phrase, or in another sentence, does not hide it."""
+    text = fold(job.description).replace("’", "'")
+    sentences = re.split(r"(?<=[.!?;:])\s+|\n+", text)
+    return [label for label, pattern in SCAM_PATTERNS.items()
+            if any(_negated(s, pattern) is False for s in sentences)]
 
 
 def evaluate(job: Job, rules: dict, now: Optional[datetime] = None) -> Optional[Match]:

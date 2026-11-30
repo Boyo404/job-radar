@@ -16,7 +16,7 @@ yesterday.
   Latin America required, and requirements the candidate lacks (for example Python) shown instead of hidden.
 - **Privacy by default.** The personal list of companies and the results stay out of version control
   (`.gitignore`), and requests carry a generic user agent and no personal data.
-- **Tests before trusting it.** 27 offline tests against example feeds. They cover each board's format,
+- **Tests before trusting it.** 29 offline tests against example feeds. They cover each board's format,
   each exclusion rule, the scoring, the "new since last run" memory, the reports, and failure cases (a
   missing board, an unreadable config).
 

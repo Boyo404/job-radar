@@ -189,6 +189,25 @@ class ReviewRegressionTests(unittest.TestCase):
         job.description = "You must pay a training fee. Pay for the training before day one."
         self.assertIn("fee for training or onboarding", evaluate(job, RULES, now=NOW).warnings)
 
+    def test_employer_anti_scam_notice_is_not_flagged(self):
+        # Found in a live run: a real employer's warning triggered the equipment flag.
+        job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"],
+                  description="We will never ask you to share bank account information, cash a check "
+                              "from us, or purchase software or equipment as part of your interview.")
+        self.assertEqual(evaluate(job, RULES, now=NOW).warnings, [])
+        job.description = "We won’t ask you to buy a laptop. We can’t send you a check either."
+        self.assertEqual(evaluate(job, RULES, now=NOW).warnings, [])
+
+    def test_negation_elsewhere_in_sentence_does_not_hide_a_flag(self):
+        # A "not" after the risky phrase, or in an unrelated list item, must not silence it.
+        job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"],
+                  description="You must purchase your own laptop and we do not reimburse it.")
+        self.assertIn("asks you to buy equipment", evaluate(job, RULES, now=NOW).warnings)
+        job.description = "Do not worry about experience: we interview on Telegram"
+        self.assertIn("asks to talk on Telegram", evaluate(job, RULES, now=NOW).warnings)
+        job.description = "Never share your password\nInterview on Telegram"
+        self.assertIn("asks to talk on Telegram", evaluate(job, RULES, now=NOW).warnings)
+
     def test_overlapping_title_keywords_count_once(self):
         job = Job("x", "c", "1", "Technical Support Engineer", "u", locations=["Mexico"])
         self.assertEqual(sorted(evaluate(job, RULES, now=NOW).matched_keywords),
