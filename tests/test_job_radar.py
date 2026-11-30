@@ -213,6 +213,25 @@ class ReviewRegressionTests(unittest.TestCase):
         job.description = "Purchase: laptop"
         self.assertIn("asks you to buy equipment", evaluate(job, RULES, now=NOW).warnings)
 
+    def test_list_items_stay_separate_after_html_to_text(self):
+        # A "not" in one bullet must not silence a flag in the next bullet.
+        self.assertEqual(html_to_text("<p>One\nline</p><ul><li>A</li><li>B<br>C</li></ul>"), "One line\nA\nB\nC")
+        job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"],
+                  description=html_to_text("&lt;ul&gt;&lt;li&gt;We do not require prior experience&lt;/li&gt;"
+                                           "&lt;li&gt;Interview via Telegram&lt;/li&gt;&lt;/ul&gt;"))
+        self.assertIn("asks to talk on Telegram", evaluate(job, RULES, now=NOW).warnings)
+
+    def test_negation_must_govern_the_risky_phrase(self):
+        # Only "we never ask you to..." style negations hide a flag; an unrelated "not" does not.
+        job = Job("x", "c", "1", "Support Specialist", "u", locations=["Mexico"])
+        for text, label in [
+            ("Don't worry, just buy a laptop from our vendor.", "asks you to buy equipment"),
+            ("If you are not on Telegram yet, install it to talk with our recruiter.", "asks to talk on Telegram"),
+            ("You do not need experience, but you must purchase your own laptop.", "asks you to buy equipment"),
+        ]:
+            job.description = text
+            self.assertIn(label, evaluate(job, RULES, now=NOW).warnings, text)
+
     def test_overlapping_title_keywords_count_once(self):
         job = Job("x", "c", "1", "Technical Support Engineer", "u", locations=["Mexico"])
         self.assertEqual(sorted(evaluate(job, RULES, now=NOW).matched_keywords),

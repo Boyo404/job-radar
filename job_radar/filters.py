@@ -64,23 +64,30 @@ def find_keywords(text: str, keywords: list[str]) -> list[str]:
     return [k for k in hits if not any(k != other and contains_term(fold(other), k) for other in hits)]
 
 
-NEGATION = re.compile(r"\b(never|not|no one|won't|will not|don't|do not|can't|cannot)\b")
+_NEG = r"(?:never|not|no one will|won't|don't|can't|cannot)"
+# "we will never ask you to...", "we won't request...": the whole clause after it is negated.
+NEGATED_REQUEST = re.compile(r"\b" + _NEG + r"\s+(?:ever\s+)?(?:ask|request)")
+# "we can't send you a check": the negation sits right before the risky phrase.
+NEGATION_RIGHT_BEFORE = re.compile(r"\b" + _NEG + r"\s+$")
 # Where a negation stops applying: end of a sentence or clause, or a new line.
 CLAUSE_END = re.compile(r"[.!?;:]\s|\n")
 
 
 def _negated(text: str, start: int) -> bool:
-    """True if a negation comes before position `start` in the same clause."""
+    """True if the phrase at `start` sits inside a negated request, or right after
+    a negation, in the same clause. Any other "not" ("don't worry, just buy...")
+    does not count: when in doubt, the posting is flagged."""
     clause_start = max((b.end() for b in CLAUSE_END.finditer(text, 0, start)), default=0)
-    return NEGATION.search(text, clause_start, start) is not None
+    before = text[clause_start:start]
+    return NEGATED_REQUEST.search(before) is not None or NEGATION_RIGHT_BEFORE.search(before) is not None
 
 
 def scam_warnings(job: Job) -> list[str]:
-    """A phrase is skipped when a negation comes before it in the same sentence:
-    real employers often warn "we will never ask you to buy equipment", and that
-    warning is not itself a red flag. A "not" after the phrase, or in an earlier
-    sentence, does not hide it. Phrases are searched in the whole text, so the
-    check can only remove a flag that has a negation in front of it."""
+    """A phrase is skipped only when the employer is saying it will never ask for
+    it: real postings often warn "we will never ask you to buy equipment", and
+    that warning is not itself a red flag. Any other negation ("don't worry, just
+    buy a laptop") does not hide it. Phrases are searched in the whole text, so
+    the check can only remove a flag that is negated in its own clause."""
     text = fold(job.description).replace("’", "'")
     return [label for label, pattern in SCAM_PATTERNS.items()
             if any(not _negated(text, m.start()) for m in re.finditer(pattern, text))]

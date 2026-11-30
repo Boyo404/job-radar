@@ -43,8 +43,9 @@ range, and it sends you to apply on the company's own page, which is also the sa
   Jobs marked on-site or hybrid are left out.
 - **Flags risky postings.** It marks phrases that are common in job scams: moving the interview to
   Telegram, buying your own equipment, fees for training, asking for ID documents before applying. A flag
-  means "read carefully", not "this is a scam". A phrase that comes after a negation in the same sentence
-  ("we will never ask you to buy equipment") is not flagged.
+  means "read carefully", not "this is a scam". A phrase is not flagged when the employer says it will
+  never ask for it ("we will never ask you to buy equipment"); any other "not" in the posting does not
+  hide a flag.
 - **Remembers what you have seen.** Jobs from earlier runs are kept in `.seen.json`, so each report says
   what is new. `--only-new` leaves the rest out.
 - **Keeps going when one board fails.** A wrong board name or a server error is listed at the end of the
@@ -83,7 +84,7 @@ your machine.
 python -m unittest discover -s tests -v
 ```
 
-The 29 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
+The 31 tests run offline against small example feeds in `tests/fixtures/`, so they do not depend on the
 internet or on what any company is hiring for today. The GitHub Actions workflow in
 `.github/workflows/tests.yml` is set up to run them on Linux and Windows with Python 3.11 to 3.13.
 

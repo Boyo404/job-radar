@@ -61,10 +61,15 @@ def fetch_json(url: str, retries: int = 1):
 
 
 def html_to_text(raw: str) -> str:
-    """Greenhouse sends HTML escaped twice; turn it into plain text."""
+    """Greenhouse sends HTML escaped twice; turn it into plain text.
+    Paragraphs, list items and line breaks become one line each, so a
+    sentence in one bullet is never read as part of the next one."""
     text = html.unescape(html.unescape(raw or ""))
+    text = re.sub(r"\s+", " ", text)     # line breaks in the HTML source are just spaces
+    text = re.sub(r"(?i)<br\s*/?>|</(?:li|p|div|h[1-6])\s*>", "\n", text)
     text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"[ \t]+", " ", text)
+    return re.sub(r" *\n[ \n]*", "\n", text).strip()
 
 
 def parse_date(value) -> Optional[datetime]:
