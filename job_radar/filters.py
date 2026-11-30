@@ -65,25 +65,25 @@ def find_keywords(text: str, keywords: list[str]) -> list[str]:
 
 
 NEGATION = re.compile(r"\b(never|not|no one|won't|will not|don't|do not|can't|cannot)\b")
+# Where a negation stops applying: end of a sentence or clause, or a new line.
+CLAUSE_END = re.compile(r"[.!?;:]\s|\n")
 
 
-def _negated(sentence: str, pattern: str) -> Optional[bool]:
-    """None if the pattern is not in the sentence; True if a negation comes before it."""
-    m = re.search(pattern, sentence)
-    if m is None:
-        return None
-    return NEGATION.search(sentence, 0, m.start()) is not None
+def _negated(text: str, start: int) -> bool:
+    """True if a negation comes before position `start` in the same clause."""
+    clause_start = max((b.end() for b in CLAUSE_END.finditer(text, 0, start)), default=0)
+    return NEGATION.search(text, clause_start, start) is not None
 
 
 def scam_warnings(job: Job) -> list[str]:
-    """Check the description sentence by sentence. A phrase is skipped when a
-    negation comes before it in the same sentence: real employers often warn
-    "we will never ask you to buy equipment", and that warning is not itself a
-    red flag. A "not" after the phrase, or in another sentence, does not hide it."""
+    """A phrase is skipped when a negation comes before it in the same sentence:
+    real employers often warn "we will never ask you to buy equipment", and that
+    warning is not itself a red flag. A "not" after the phrase, or in an earlier
+    sentence, does not hide it. Phrases are searched in the whole text, so the
+    check can only remove a flag that has a negation in front of it."""
     text = fold(job.description).replace("’", "'")
-    sentences = re.split(r"(?<=[.!?;:])\s+|\n+", text)
     return [label for label, pattern in SCAM_PATTERNS.items()
-            if any(_negated(s, pattern) is False for s in sentences)]
+            if any(not _negated(text, m.start()) for m in re.finditer(pattern, text))]
 
 
 def evaluate(job: Job, rules: dict, now: Optional[datetime] = None) -> Optional[Match]:

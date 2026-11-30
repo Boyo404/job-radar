@@ -13,7 +13,9 @@ yesterday.
   remote-first companies use (Greenhouse, Lever and Ashby; Workable was added after the first version). No scraping, no login, no API keys, no
   third-party packages.
 - **The rules, chosen to fit one person's search.** Roles by title keyword, seniority excluded, Mexico or
-  Latin America required, and requirements the candidate lacks (for example Python) shown instead of hidden.
+  Latin America required, and requirements the candidate lacks shown instead of hidden. The public
+  `config.example.toml` lists sample requirements (Python, Go, Kubernetes); they are placeholders, not the
+  author's profile.
 - **Privacy by default.** The personal list of companies and the results stay out of version control
   (`.gitignore`), and requests carry a generic user agent and no personal data.
 - **Tests before trusting it.** 29 offline tests against example feeds. They cover each board's format,

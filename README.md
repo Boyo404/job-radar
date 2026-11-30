@@ -37,7 +37,8 @@ range, and it sends you to apply on the company's own page, which is also the sa
   Americas region is named; or the job is remote but the allowed countries are unclear, which the report
   marks "check country". Accents and case are ignored, so `Ciudad de México` matches `mexico`.
 - **Scores the fit.** Points come from keywords in the title and description that you define in the config.
-  Requirements you do not have (for example `python`) subtract points and appear in the Notes column.
+  Requirements you do not have (the example config lists `golang` and `kubernetes`) subtract points and
+  appear in the Notes column.
   A keyword inside a longer one that also matched counts once ("support" inside "technical support").
   Jobs marked on-site or hybrid are left out.
 - **Flags risky postings.** It marks phrases that are common in job scams: moving the interview to

@@ -207,6 +207,11 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertIn("asks to talk on Telegram", evaluate(job, RULES, now=NOW).warnings)
         job.description = "Never share your password\nInterview on Telegram"
         self.assertIn("asks to talk on Telegram", evaluate(job, RULES, now=NOW).warnings)
+        # A phrase that runs across a colon must still match, as it did before negations were handled.
+        job.description = "Interview: we will message you on WhatsApp."
+        self.assertIn("interview by WhatsApp or chat app", evaluate(job, RULES, now=NOW).warnings)
+        job.description = "Purchase: laptop"
+        self.assertIn("asks you to buy equipment", evaluate(job, RULES, now=NOW).warnings)
 
     def test_overlapping_title_keywords_count_once(self):
         job = Job("x", "c", "1", "Technical Support Engineer", "u", locations=["Mexico"])
