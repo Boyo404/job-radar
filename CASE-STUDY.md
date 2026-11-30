@@ -2,7 +2,7 @@
 
 ## Problem
 
-A remote job search from Mexico for support and implementation roles. The usual job sites repeat the same
+A remote job search from Mexico for implementation and integration roles. The usual job sites repeat the same
 postings, link to copies instead of the original, show old dates, and mix in fake offers. Checking each
 company's careers page by hand takes about a minute per company and does not tell you what changed since
 yesterday.
@@ -42,8 +42,8 @@ yesterday.
 - **Only four job boards.** Companies on Workday or their own systems are not covered.
 - **Keyword rules are literal.** They need tuning for each search, and "New Mexico" counts as Mexico.
 - **Scam flags are simple text patterns.** They help you notice warning signs; they do not prove anything.
-- **The CI workflow is not verified yet.** It is included, but it has not run because the repository has not
-  been pushed to GitHub.
+- **CI runs on GitHub Actions.** Ubuntu and Windows, Python 3.11 to 3.13; the first run after publishing
+  passed on all six combinations.
 
 ## Skills shown
 

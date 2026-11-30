@@ -1,8 +1,8 @@
 # job-radar
 
 A small command-line tool that checks the public job boards of the companies you choose and lists the
-remote jobs that are open to people in Mexico (or Latin America) and match the roles you want: technical
-support, implementation, onboarding, customer success.
+remote jobs that are open to people in Mexico (or Latin America) and match the roles you want, for example
+implementation, integrations, onboarding or customer success.
 
 It reads the same public JSON feeds the companies use for their own careers pages (Greenhouse, Lever and
 Ashby and Workable), so there is no scraping, no login and no API key. It uses only the Python standard library.
