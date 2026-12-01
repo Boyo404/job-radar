@@ -7,7 +7,7 @@ postings, link to copies instead of the original, show old dates, and mix in fak
 company's careers page by hand takes about a minute per company and does not tell you what changed since
 yesterday.
 
-## What was directed
+## What was decided
 
 - **The requirement.** Read the original source: the public feeds of the applicant tracking systems many
   remote-first companies use (Greenhouse, Lever and Ashby; Workable was added after the first version). No scraping, no login, no API keys, no

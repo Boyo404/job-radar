@@ -104,11 +104,11 @@ internet or on what any company is hiring for today. The GitHub Actions workflow
 
 ## How it was built
 
-This tool was built with AI coding agents (Claude Code), directed by its author for his own remote job
-search. The agents wrote the code and the tests. The tool was then run against real job boards, and what
-the real data showed was wrong was fixed. One example: in the first live run, jobs listed as "North America"
-were counted as open to Mexico, but one of them was US-only. Those are now marked "check country", and a
-test covers it. The details are in [CASE-STUDY.md](CASE-STUDY.md).
+Its author wrote this tool and its tests with Claude Code for his own remote job search, and ran the tests
+with its help. Review agents check each change first; then he reviews it himself before it ships. The tool was
+then run against real job boards, and what the real data showed was wrong was fixed. One example: in the first
+live run, jobs listed as "North America" were counted as open to Mexico, but one of them was US-only. Those
+are now marked "check country", and a test covers it. The details are in [CASE-STUDY.md](CASE-STUDY.md).
 
 ## Help
 
