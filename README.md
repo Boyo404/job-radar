@@ -110,6 +110,10 @@ the real data showed was wrong was fixed. One example: in the first live run, jo
 were counted as open to Mexico, but one of them was US-only. Those are now marked "check country", and a
 test covers it. The details are in [CASE-STUDY.md](CASE-STUDY.md).
 
+## Help
+
+Questions and bug reports: open an issue at https://github.com/Boyo404/job-radar/issues.
+
 ## License
 
 MIT
